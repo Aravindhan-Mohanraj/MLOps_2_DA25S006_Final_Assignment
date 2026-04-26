@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resume Fit Analyzer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="index.html">
+    <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+    </svg>
+    <span>Resume<b style="color:var(--accent)">Fit</b></span>
+  </a>
+  <div class="nav-links">
+    <a href="index.html" class="active">Analyze</a>
+    <a href="pipeline.html">Pipeline</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <h1>Resume Fit Analyzer</h1>
+  <p>Upload your resume and paste a job description. Our AI will instantly assess the fit.</p>
+</div>
+
+<div class="container">
+  <div class="two-col">
+    <!-- Resume Upload -->
+    <div class="card">
+      <label>Resume (PDF or paste text)</label>
+      <div class="file-upload-area" id="drop-zone">
+        <svg width="32" height="32" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 16v-8m0 0l-3 3m3-3l3 3M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1" />
+        </svg>
+        <p>Drag &amp; drop PDF here, or click to browse</p>
+        <input type="file" id="resume-file" accept=".pdf" style="display:none" />
+        <div id="file-name"></div>
+      </div>
+      <div style="text-align:center;color:var(--text-muted);font-size:0.8rem;margin:0.6rem 0;">— or —</div>
+      <textarea id="resume-text" placeholder="Paste your resume text here..."></textarea>
+    </div>
+
+    <!-- Job Description -->
+    <div class="card">
+      <label>Job Description</label>
+      <textarea id="jd-text" placeholder="Paste the job description here..." style="min-height:360px;"></textarea>
+    </div>
+  </div>
+
+  <button class="btn-primary" id="analyze-btn" onclick="analyze()">
+    Analyze Fit
+  </button>
+
+  <!-- Loading -->
+  <div id="loading-section" style="display:none; text-align:center;">
+    <div class="spinner"></div>
+    <p style="color:var(--text-muted);font-size:0.9rem;">Analyzing with AI model...</p>
+  </div>
+
+  <!-- Result -->
+  <div id="result-section">
+    <div class="card">
+      <div class="verdict-banner" id="verdict-banner">
+        <div class="verdict-icon" id="verdict-icon"></div>
+        <div class="verdict-text" id="verdict-text"></div>
+        <div class="verdict-confidence" id="verdict-confidence"></div>
+      </div>
+
+      <div class="prob-bars" id="prob-bars"></div>
+
+      <div class="meta-row" id="meta-row"></div>
+    </div>
+  </div>
+
+  <!-- Error -->
+  <div id="error-section" style="display:none;" class="error-box" id="error-box">
+    <strong>Error:</strong> <span id="error-msg"></span>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
