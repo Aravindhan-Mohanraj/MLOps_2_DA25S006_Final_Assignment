@@ -1,0 +1,91 @@
+stages:
+
+  download:
+    cmd: python src/data/download_data.py --params params.yaml
+    deps:
+      - src/data/download_data.py
+    params:
+      - data.dataset_name
+      - data.raw_dir
+    outs:
+      - data/raw:
+          cache: true
+          persist: true
+
+  validate:
+    cmd: python src/data/validate.py --params params.yaml
+    deps:
+      - src/data/validate.py
+      - data/raw
+    params:
+      - data.raw_dir
+    outs:
+      - data/raw/validation_report.json:
+          cache: false
+
+  preprocess:
+    cmd: python src/data/preprocess.py --params params.yaml
+    deps:
+      - src/data/preprocess.py
+      - data/raw
+    params:
+      - data.processed_dir
+      - data.test_size
+      - data.val_size
+      - data.random_seed
+      - data.max_resume_length
+      - data.max_jd_length
+      - models.label_map
+    outs:
+      - data/processed:
+          cache: true
+          persist: true
+
+  feature_stats:
+    cmd: python src/features/feature_engineering.py --params params.yaml
+    deps:
+      - src/features/feature_engineering.py
+      - data/processed
+    params:
+      - mlflow.tracking_uri
+      - mlflow.experiment_phase1
+    outs:
+      - artifacts/data_stats:
+          cache: false
+
+  train_phase1:
+    cmd: CUDA_VISIBLE_DEVICES=0 python src/models/train_phase1.py --params params.yaml
+    deps:
+      - src/models/train_phase1.py
+      - src/models/biencoder.py
+      - src/models/evaluate.py
+      - src/utils/mlflow_tracker.py
+      - data/processed
+    params:
+      - models
+      - phase1
+      - mlflow.tracking_uri
+      - mlflow.experiment_phase1
+    outs:
+      - models/best_phase1_run.txt:
+          cache: false
+
+  train_phase2:
+    cmd: CUDA_VISIBLE_DEVICES=0 python src/models/train_phase2.py --params params.yaml
+    deps:
+      - src/models/train_phase2.py
+      - src/models/biencoder.py
+      - src/models/evaluate.py
+      - src/utils/mlflow_tracker.py
+      - data/processed
+      - models/best_phase1_run.txt
+    params:
+      - models
+      - phase2
+      - mlflow.tracking_uri
+      - mlflow.experiment_phase2
+      - mlflow.model_name
+      - mlflow.registered_stage
+    outs:
+      - models/production_model.txt:
+          cache: false
