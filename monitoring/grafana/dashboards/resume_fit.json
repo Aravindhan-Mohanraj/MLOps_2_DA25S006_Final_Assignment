@@ -1,0 +1,88 @@
+{
+  "title": "Resume Fit Analyzer — Production Monitoring",
+  "uid": "resume-fit-prod",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "10s",
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Request Rate (req/min)",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+      "targets": [{
+        "expr": "rate(resume_fit_request_count_total[1m]) * 60",
+        "legendFormat": "req/min"
+      }],
+      "datasource": "Prometheus"
+    },
+    {
+      "id": 2,
+      "title": "P95 Inference Latency (ms)",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
+      "targets": [{
+        "expr": "histogram_quantile(0.95, rate(resume_fit_request_latency_seconds_bucket[5m])) * 1000",
+        "legendFormat": "p95 latency ms"
+      }],
+      "datasource": "Prometheus"
+    },
+    {
+      "id": 3,
+      "title": "Prediction Label Distribution",
+      "type": "piechart",
+      "gridPos": { "h": 8, "w": 8, "x": 12, "y": 0 },
+      "targets": [
+        { "expr": "resume_fit_prediction_label_total{label='Good Fit'}", "legendFormat": "Good Fit" },
+        { "expr": "resume_fit_prediction_label_total{label='Potential Fit'}", "legendFormat": "Potential Fit" },
+        { "expr": "resume_fit_prediction_label_total{label='Not Fit'}", "legendFormat": "Not Fit" }
+      ],
+      "datasource": "Prometheus"
+    },
+    {
+      "id": 4,
+      "title": "Inference Latency Histogram",
+      "type": "histogram",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
+      "targets": [{
+        "expr": "rate(resume_fit_request_latency_seconds_bucket[5m])",
+        "legendFormat": "{{le}}"
+      }],
+      "datasource": "Prometheus"
+    },
+    {
+      "id": 5,
+      "title": "Resume Character Length Distribution",
+      "type": "timeseries",
+      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 12 },
+      "targets": [{
+        "expr": "histogram_quantile(0.5, rate(resume_fit_resume_char_length_bucket[5m]))",
+        "legendFormat": "Median resume length"
+      }],
+      "datasource": "Prometheus"
+    },
+    {
+      "id": 6,
+      "title": "JD Character Length Distribution",
+      "type": "timeseries",
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 12 },
+      "targets": [{
+        "expr": "histogram_quantile(0.5, rate(resume_fit_jd_char_length_bucket[5m]))",
+        "legendFormat": "Median JD length"
+      }],
+      "datasource": "Prometheus"
+    },
+    {
+      "id": 7,
+      "title": "Model Load Errors",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 18 },
+      "targets": [{
+        "expr": "resume_fit_model_load_errors_total",
+        "legendFormat": "errors"
+      }],
+      "datasource": "Prometheus"
+    }
+  ]
+}
