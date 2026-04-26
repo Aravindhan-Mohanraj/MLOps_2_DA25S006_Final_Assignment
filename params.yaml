@@ -1,0 +1,60 @@
+data:
+  dataset_name: "cnamuangtoun/resume-job-description-fit"
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  test_size: 0.15
+  val_size: 0.15
+  random_seed: 42
+  max_resume_length: 512
+  max_jd_length: 512
+
+models:
+  candidates:
+    - id: "all-MiniLM-L6-v2"
+      hf_name: "sentence-transformers/all-MiniLM-L6-v2"
+      embed_dim: 384
+    - id: "roberta-base"
+      hf_name: "roberta-base"
+      embed_dim: 768
+    - id: "deberta-v3-small"
+      hf_name: "microsoft/deberta-v3-small"
+      embed_dim: 768
+  num_classes: 3
+  label_map:
+    "Good Fit": 0
+    "Potential Fit": 1
+    "Not Fit": 2
+
+phase1:
+  epochs: 3
+  batch_size: 32
+  head_lr: 1.0e-3
+  dropout: 0.3
+  hidden_dim: 256
+  device: "cuda"
+  num_workers: 4
+
+phase2:
+  epochs: 5
+  batch_size: 16
+  encoder_lr: 2.0e-5
+  head_lr: 1.0e-3
+  dropout: 0.3
+  hidden_dim: 256
+  patience: 3
+  device: "cuda"
+  num_workers: 4
+
+mlflow:
+  tracking_uri: "http://localhost:5000"
+  experiment_phase1: "resume-fit-phase1-frozen"
+  experiment_phase2: "resume-fit-phase2-finetune"
+  model_name: "resume-fit-classifier"
+  registered_stage: "Production"
+
+api:
+  host: "0.0.0.0"
+  port: 8000
+  model_uri: "models:/resume-fit-classifier/Production"
+  max_resume_chars: 50000
+  max_jd_chars: 10000
