@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ML Pipeline — Resume Fit Analyzer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="index.html">
+    <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+    </svg>
+    <span>Resume<b style="color:var(--accent)">Fit</b></span>
+  </a>
+  <div class="nav-links">
+    <a href="index.html">Analyze</a>
+    <a href="pipeline.html" class="active">Pipeline</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <h1>ML Pipeline Status</h1>
+  <p>Real-time view of the MLOps pipeline — data ingestion through model deployment.</p>
+</div>
+
+<div class="container">
+
+  <!-- Pipeline Stages -->
+  <div class="card" style="margin-bottom:1.5rem;">
+    <h2 style="font-size:1rem;margin-bottom:1rem;color:var(--text-muted);">DVC PIPELINE STAGES</h2>
+    <div class="stage-list" id="stage-list">
+      <div class="spinner"></div>
+    </div>
+  </div>
+
+  <!-- Production Model Info -->
+  <div class="card" style="margin-bottom:1.5rem;" id="model-card" style="display:none;">
+    <h2 style="font-size:1rem;margin-bottom:1rem;color:var(--text-muted);">PRODUCTION MODEL</h2>
+    <div id="model-info" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:0.8rem;"></div>
+  </div>
+
+  <!-- Tool Stack -->
+  <div class="card">
+    <h2 style="font-size:1rem;margin-bottom:1rem;color:var(--text-muted);">MLOPS TOOL STACK</h2>
+    <div class="tool-grid">
+      <div class="tool-chip"><strong>Git + DVC</strong>Source &amp; data versioning</div>
+      <div class="tool-chip"><strong>Apache Airflow</strong>Pipeline orchestration</div>
+      <div class="tool-chip"><strong>MLflow</strong>Experiment tracking</div>
+      <div class="tool-chip"><strong>FastAPI</strong>REST inference API</div>
+      <div class="tool-chip"><strong>Prometheus</strong>Metrics collection</div>
+      <div class="tool-chip"><strong>Grafana</strong>NRT dashboards</div>
+      <div class="tool-chip"><strong>Docker Compose</strong>Container orchestration</div>
+      <div class="tool-chip"><strong>GitHub Actions</strong>CI / CD</div>
+      <div class="tool-chip"><strong>HuggingFace</strong>Pretrained encoders</div>
+      <div class="tool-chip"><strong>PyTorch</strong>Model training (GPU)</div>
+    </div>
+
+    <!-- External Links -->
+    <div style="margin-top:1.5rem;display:flex;flex-wrap:wrap;gap:0.75rem;">
+      <a href="http://localhost:5000" target="_blank" class="btn-link">MLflow UI →</a>
+      <a href="http://localhost:3001" target="_blank" class="btn-link">Grafana →</a>
+      <a href="http://localhost:9090" target="_blank" class="btn-link">Prometheus →</a>
+      <a href="http://localhost:8080" target="_blank" class="btn-link">Airflow →</a>
+      <a href="http://localhost:8000/docs" target="_blank" class="btn-link">API Docs →</a>
+    </div>
+  </div>
+
+</div>
+
+<style>
+.btn-link {
+  display: inline-block;
+  padding: 0.4rem 1rem;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 0.85rem;
+  transition: background 0.2s;
+}
+.btn-link:hover { background: rgba(108,99,255,0.1); }
+</style>
+
+<script>
+const API_BASE = window.API_BASE || "http://localhost:8000";
+
+async function loadPipelineStatus() {
+  try {
+    const resp = await fetch(`${API_BASE}/pipeline-status`);
+    const data = await resp.json();
+
+    // Stages
+    const list = document.getElementById("stage-list");
+    list.innerHTML = data.stages.map((s, i) => `
+      <div class="stage-item">
+        <div class="stage-dot ${s.completed ? 'done' : 'pending'}"></div>
+        <div>
+          <div class="stage-name">${i + 1}. ${s.stage}</div>
+          <div style="font-size:0.78rem;color:var(--text-muted);margin-top:0.1rem;">${s.file}</div>
+        </div>
+        <div class="stage-status ${s.completed ? 'done' : 'pending'}">
+          ${s.completed ? '✓ Complete' : '○ Pending'}
+        </div>
+      </div>
+    `).join("");
+
+    // Production model
+    const prod = data.production_model;
+    if (prod && Object.keys(prod).length > 0) {
+      const card = document.getElementById("model-card");
+      card.style.display = "block";
+      document.getElementById("model-info").innerHTML = Object.entries(prod).map(([k, v]) => `
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:0.75rem;">
+          <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.2rem;">${k.replace(/_/g,' ').toUpperCase()}</div>
+          <div style="font-size:0.9rem;font-weight:600;color:var(--accent2);word-break:break-all;">${v}</div>
+        </div>
+      `).join("");
+    }
+
+  } catch (err) {
+    document.getElementById("stage-list").innerHTML =
+      `<div style="color:var(--danger);font-size:0.9rem;">⚠️ Could not reach API (${err.message}). Is the backend running?</div>`;
+  }
+}
+
+loadPipelineStatus();
+setInterval(loadPipelineStatus, 15000); // auto-refresh every 15s
+</script>
+</body>
+</html>
