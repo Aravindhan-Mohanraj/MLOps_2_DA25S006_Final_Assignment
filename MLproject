@@ -1,0 +1,33 @@
+name: resume-fit-analyzer
+
+python_env: python_env.yaml
+
+entry_points:
+  download:
+    parameters:
+      params: {type: string, default: "params.yaml"}
+    command: "python src/data/download_data.py --params {params}"
+
+  preprocess:
+    parameters:
+      params: {type: string, default: "params.yaml"}
+    command: "python src/data/preprocess.py --params {params}"
+
+  train_phase1:
+    parameters:
+      params: {type: string, default: "params.yaml"}
+    command: "python src/models/train_phase1.py --params {params}"
+
+  train_phase2:
+    parameters:
+      params: {type: string, default: "params.yaml"}
+    command: "python src/models/train_phase2.py --params {params}"
+
+  full_pipeline:
+    parameters:
+      params: {type: string, default: "params.yaml"}
+    command: >
+      python src/data/download_data.py --params {params} &&
+      python src/data/preprocess.py --params {params} &&
+      python src/models/train_phase1.py --params {params} &&
+      python src/models/train_phase2.py --params {params}
