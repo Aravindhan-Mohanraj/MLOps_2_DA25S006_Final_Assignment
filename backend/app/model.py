@@ -33,7 +33,8 @@ def load_model() -> None:
 
     params = _load_params()
     model_uri = params["api"]["model_uri"]
-    tracking_uri = params["mlflow"]["tracking_uri"]
+    # Prefer env var (set by docker-compose) over params.yaml for tracking URI
+    tracking_uri = os.environ.get("MLFLOW_TRACKING_URI", params["mlflow"]["tracking_uri"])
 
     mlflow.set_tracking_uri(tracking_uri)
 

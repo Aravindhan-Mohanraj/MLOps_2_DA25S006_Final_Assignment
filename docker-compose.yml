@@ -9,14 +9,13 @@ services:
     working_dir: /mlflow
     volumes:
       - ./mlruns:/mlflow/mlruns
-      - ./mlartifacts:/mlflow/mlartifacts
     command: >
       bash -c "pip install mlflow==2.13.0 -q &&
                mlflow server
                --host 0.0.0.0
                --port 5050
-               --backend-store-uri /mlflow/mlruns
-               --default-artifact-root /mlflow/mlartifacts"
+               --backend-store-uri file:///mlflow/mlruns
+               --default-artifact-root file:///mlflow/mlruns/artifacts"
     ports:
       - "5050:5050"
     networks:
@@ -29,9 +28,10 @@ services:
       dockerfile: backend/Dockerfile
     container_name: resume_fit_backend
     environment:
-      - MLFLOW_TRACKING_URI=http://mlflow:5000
+      - MLFLOW_TRACKING_URI=http://mlflow:5050
     volumes:
       - ./models:/app/models
+      - ./mlruns:/app/mlruns
       - ./params.yaml:/app/params.yaml
     ports:
       - "8000:8000"

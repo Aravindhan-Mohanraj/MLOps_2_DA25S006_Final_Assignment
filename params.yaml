@@ -46,7 +46,7 @@ phase2:
   num_workers: 4
 
 mlflow:
-  tracking_uri: "file:///media/lab/My Book/MLOps_2_DA25S006_Final_Assignment/mlruns"
+  tracking_uri: "http://localhost:5050"
   experiment_phase1: "resume-fit-phase1-frozen"
   experiment_phase2: "resume-fit-phase2-finetune"
   model_name: "resume-fit-classifier"
@@ -56,5 +56,6 @@ api:
   host: "0.0.0.0"
   port: 8000
   model_uri: "models:/resume-fit-classifier/Production"
+  mlflow_tracking_uri_docker: "http://mlflow:5050"
   max_resume_chars: 50000
   max_jd_chars: 10000
