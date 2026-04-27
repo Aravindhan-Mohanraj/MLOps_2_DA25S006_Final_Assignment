@@ -60,11 +60,10 @@
 
     <!-- External Links -->
     <div style="margin-top:1.5rem;display:flex;flex-wrap:wrap;gap:0.75rem;">
-      <a href="http://localhost:5000" target="_blank" class="btn-link">MLflow UI →</a>
-      <a href="http://localhost:3001" target="_blank" class="btn-link">Grafana →</a>
-      <a href="http://localhost:9090" target="_blank" class="btn-link">Prometheus →</a>
-      <a href="http://localhost:8080" target="_blank" class="btn-link">Airflow →</a>
-      <a href="http://localhost:8000/docs" target="_blank" class="btn-link">API Docs →</a>
+      <a href="http://localhost:5050" target="_blank" class="btn-link">MLflow UI →</a>
+      <a href="http://localhost:3008" target="_blank" class="btn-link">Grafana →</a>
+      <a href="http://localhost:9097" target="_blank" class="btn-link">Prometheus →</a>
+      <a href="http://localhost:8004/docs" target="_blank" class="btn-link">API Docs →</a>
     </div>
   </div>
 
@@ -86,7 +85,7 @@
 </style>
 
 <script>
-const API_BASE = window.API_BASE || "http://localhost:8000";
+const API_BASE = window.API_BASE || "/api";
 
 async function loadPipelineStatus() {
   try {
