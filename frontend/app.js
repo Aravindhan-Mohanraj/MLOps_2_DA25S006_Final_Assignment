@@ -122,7 +122,7 @@ function renderResult(data) {
   conf.textContent = `Confidence: ${(data.confidence * 100).toFixed(1)}%`;
 
   // Probability bars
-  const colorMap = { "Good Fit": "good", "Potential Fit": "potential", "Not Fit": "not" };
+  const colorMap = { "Good Fit": "good", "Potential Fit": "potential", "No Fit": "not" };
   bars.innerHTML = Object.entries(data.probabilities).map(([label, prob]) => `
     <div class="prob-row">
       <div class="prob-label">${label}</div>
