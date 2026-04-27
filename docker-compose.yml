@@ -17,7 +17,7 @@ services:
                --backend-store-uri file:///mlflow/mlruns
                --default-artifact-root file:///mlflow/mlruns/artifacts"
     ports:
-      - "5050:5050"
+      - "5055:5050"
     networks:
       - resume_fit_net
 
@@ -34,7 +34,7 @@ services:
       - ./mlruns:/app/mlruns
       - ./params.yaml:/app/params.yaml
     ports:
-      - "8000:8000"
+      - "8001:8000"
     depends_on:
       - mlflow
     networks:
@@ -52,7 +52,7 @@ services:
       dockerfile: frontend/Dockerfile
     container_name: resume_fit_frontend
     ports:
-      - "3000:3000"
+      - "3002:3000"
     depends_on:
       - backend
     networks:
