@@ -1,0 +1,73 @@
+schema: '2.0'
+stages:
+  download:
+    cmd: python src/data/download_data.py --params params.yaml
+    deps:
+    - path: src/data/download_data.py
+      hash: md5
+      md5: 59a9f91a4cddd82d93c303160a4971cd
+      size: 1693
+      isexec: true
+    params:
+      params.yaml:
+        data.dataset_name: cnamuangtoun/resume-job-description-fit
+        data.raw_dir: data/raw
+    outs:
+    - path: data/raw
+      hash: md5
+      md5: 43a70001f179a9b86593a8307915600b.dir
+      size: 12326668
+      nfiles: 5
+  preprocess:
+    cmd: python src/data/preprocess.py --params params.yaml
+    deps:
+    - path: data/raw
+      hash: md5
+      md5: 43a70001f179a9b86593a8307915600b.dir
+      size: 12326668
+      nfiles: 5
+    - path: src/data/preprocess.py
+      hash: md5
+      md5: bf79a5724551e0e7234f9d44a477d930
+      size: 3519
+      isexec: true
+    params:
+      params.yaml:
+        data.max_jd_length: 512
+        data.max_resume_length: 512
+        data.processed_dir: data/processed
+        data.random_seed: 42
+        data.test_size: 0.15
+        data.val_size: 0.15
+        models.label_map:
+          Good Fit: 0
+          Potential Fit: 1
+          No Fit: 2
+    outs:
+    - path: data/processed
+      hash: md5
+      md5: d01af8ab8861b6a025e62c0de9df214b.dir
+      size: 11345931
+      nfiles: 4
+  validate:
+    cmd: python src/data/validate.py --params params.yaml
+    deps:
+    - path: data/raw
+      hash: md5
+      md5: 43a70001f179a9b86593a8307915600b.dir
+      size: 12326668
+      nfiles: 5
+    - path: src/data/validate.py
+      hash: md5
+      md5: dc0096b18a4cf7c06963e9aeb5cd16fb
+      size: 2317
+      isexec: true
+    params:
+      params.yaml:
+        data.raw_dir: data/raw
+    outs:
+    - path: data/validation_report.json
+      hash: md5
+      md5: e1e7133ba441124d54a4563dc698a739
+      size: 171
+      isexec: true

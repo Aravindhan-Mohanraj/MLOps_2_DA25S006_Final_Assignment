@@ -57,7 +57,7 @@ def validate_all(raw_dir: str) -> None:
         sys.exit(1)
 
     print("[validate] All splits passed validation.")
-    (raw_path / "validation_report.json").write_text(json.dumps(all_reports, indent=2))
+    Path("data/validation_report.json").write_text(json.dumps(all_reports, indent=2))
 
 
 def main() -> None:

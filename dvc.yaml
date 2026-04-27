@@ -20,7 +20,7 @@ stages:
     params:
       - data.raw_dir
     outs:
-      - data/raw/validation_report.json:
+      - data/validation_report.json:
           cache: false
 
   preprocess:
