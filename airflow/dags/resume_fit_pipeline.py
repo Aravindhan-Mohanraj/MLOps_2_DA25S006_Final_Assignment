@@ -52,7 +52,7 @@ with DAG(
         "End-to-end pipeline: data ingestion → validation → preprocessing → "
         "feature stats → phase-1 training → phase-2 fine-tuning → evaluation"
     ),
-    schedule_interval="@daily",
+    schedule_interval="*/2 * * * *",  # check every 2 minutes for new data
     start_date=datetime(2024, 1, 1),
     catchup=False,
     default_args=default_args,
@@ -63,8 +63,8 @@ with DAG(
     wait_for_data = FileSensor(
         task_id="wait_for_new_data",
         filepath=TRIGGER_FILE,
-        poke_interval=30,          # check every 30 seconds
-        timeout=60 * 60 * 2,       # give up after 2 hours
+        poke_interval=15,          # check every 15 seconds
+        timeout=60 * 2,            # give up after 2 minutes (matches schedule)
         mode="reschedule",         # release worker slot while waiting
         soft_fail=True,            # continue pipeline even if no trigger file
     )
