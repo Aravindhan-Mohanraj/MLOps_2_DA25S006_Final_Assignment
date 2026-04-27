@@ -57,3 +57,9 @@ htmlcov/
 # Logs
 logs/
 *.log
+airflow/airflow.cfg
+airflow/airflow.db
+airflow/airflow_standalone.log
+airflow/standalone_admin_password.txt
+airflow/logs/
+airflow/triggers/new_data.flag
