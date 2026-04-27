@@ -46,7 +46,7 @@ phase2:
   num_workers: 4
 
 mlflow:
-  tracking_uri: "http://localhost:5000"
+  tracking_uri: "file:///media/lab/My Book/MLOps_2_DA25S006_Final_Assignment/mlruns"
   experiment_phase1: "resume-fit-phase1-frozen"
   experiment_phase2: "resume-fit-phase2-finetune"
   model_name: "resume-fit-classifier"
