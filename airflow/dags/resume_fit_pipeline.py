@@ -6,10 +6,11 @@ Trigger:
     Drop new data into data/raw/ and create that flag file to trigger the pipeline.
   - Manual:    Click "Trigger DAG" in the Airflow UI at any time.
 
-Smart behaviour:
-  - If raw data already exists AND no new flag → skips download (uses existing data)
-  - If a Production model already exists in MLflow → skips training, just prints metrics
-  - This makes the DAG safe to trigger repeatedly without wasting hours on retraining
+Behaviour:
+  - If NO flag file exists  → entire pipeline is skipped (no wasted compute)
+  - If flag file IS present → full pipeline runs: ingest → validate →
+    preprocess → feature stats → train phase 1 → train phase 2 → evaluate
+    New data always triggers a full retrain so the model stays up to date.
 """
 
 from datetime import datetime, timedelta
@@ -18,12 +19,10 @@ from pathlib import Path
 from airflow import DAG
 from airflow.operators.bash import BashOperator
 from airflow.operators.python import PythonOperator, ShortCircuitOperator
-from airflow.sensors.filesystem import FileSensor
 
 PROJECT_ROOT = "/media/lab/My Book/MLOps_2_DA25S006_Final_Assignment"
 PYTHON       = f"{PROJECT_ROOT}/env/bin/python"
 TRIGGER_FILE = f"{PROJECT_ROOT}/data/raw/new_data_arrived.flag"
-RAW_DATA     = f"{PROJECT_ROOT}/data/raw/train.parquet"
 MLFLOW_URI   = "http://localhost:5050"
 MODEL_NAME   = "resume-fit-classifier"
 
@@ -35,33 +34,18 @@ default_args = {
 }
 
 
-# ── Smart check functions ─────────────────────────────────────────────────────
-
 def _new_data_flag_exists() -> bool:
-    """Return True only if the trigger flag file is present (new data arrived)."""
-    return Path(TRIGGER_FILE).exists()
-
-
-def _should_train() -> bool:
-    """Return True only if no Production model exists in MLflow yet."""
-    try:
-        import mlflow
-        mlflow.set_tracking_uri(MLFLOW_URI)
-        client = mlflow.tracking.MlflowClient()
-        versions = client.search_model_versions(f"name='{MODEL_NAME}'")
-        prod = [v for v in versions if v.current_stage == "Production"]
-        if prod:
-            print(f"Production model already exists (v{prod[0].version}). Skipping training.")
-            return False
-        print("No Production model found. Training will run.")
-        return True
-    except Exception as e:
-        print(f"Could not check MLflow: {e}. Will proceed with training.")
-        return True
+    """Return True only when a new-data trigger flag is present in data/raw/."""
+    exists = Path(TRIGGER_FILE).exists()
+    if exists:
+        print(f"New data flag detected: {TRIGGER_FILE}. Starting pipeline.")
+    else:
+        print("No new data flag found. Pipeline skipped for this cycle.")
+    return exists
 
 
 def _remove_trigger_file():
-    """Delete the trigger flag after the pipeline starts."""
+    """Delete the trigger flag so the next run starts clean."""
     p = Path(TRIGGER_FILE)
     if p.exists():
         p.unlink()
@@ -69,35 +53,32 @@ def _remove_trigger_file():
 
 
 def _print_model_metrics():
-    """Print current Production model metrics from MLflow."""
+    """Print the newly registered model metrics from MLflow after training."""
     import mlflow
     mlflow.set_tracking_uri(MLFLOW_URI)
     client = mlflow.tracking.MlflowClient()
     versions = client.search_model_versions(f"name='{MODEL_NAME}'")
-    prod = [v for v in versions if v.current_stage == "Production"]
-    if not prod:
-        print("No Production model found in MLflow.")
+    if not versions:
+        print("No model versions found in MLflow registry.")
         return
-    v = prod[0]
+    v = sorted(versions, key=lambda x: int(x.version), reverse=True)[0]
     run = client.get_run(v.run_id)
     m = run.data.metrics
     print("=" * 50)
-    print(f"  Model : {MODEL_NAME}")
-    print(f"  Version   : {v.version}")
-    print(f"  Stage     : {v.current_stage}")
-    print(f"  F1 (macro): {m.get('test_macro_f1', 'n/a')}")
-    print(f"  Accuracy  : {m.get('test_accuracy', 'n/a')}")
-    print(f"  Run ID    : {v.run_id}")
+    print(f"  Model   : {MODEL_NAME}")
+    print(f"  Version : {v.version}")
+    print(f"  Stage   : {v.current_stage}")
+    print(f"  F1      : {m.get('test_macro_f1', 'n/a')}")
+    print(f"  Accuracy: {m.get('test_accuracy', 'n/a')}")
+    print(f"  Run ID  : {v.run_id}")
     print("=" * 50)
 
-
-# ── DAG definition ────────────────────────────────────────────────────────────
 
 with DAG(
     dag_id="resume_fit_full_pipeline",
     description=(
-        "Smart end-to-end pipeline: detects new data → validates → preprocesses → "
-        "trains only if needed → evaluates. Skips stages that are already up to date."
+        "New data in data/raw/ triggers full pipeline: "
+        "ingest → validate → preprocess → feature stats → train → evaluate"
     ),
     schedule_interval="*/2 * * * *",
     start_date=datetime(2024, 1, 1),
@@ -106,20 +87,19 @@ with DAG(
     tags=["mlops", "resume-fit", "end-to-end"],
 ) as dag:
 
-    # ── Gate: only proceed if new data flag exists ────────────────────────────
+    # ── Gate: only proceed when new data has arrived ──────────────────────────
     check_new_data = ShortCircuitOperator(
         task_id="check_new_data_flag",
         python_callable=_new_data_flag_exists,
-        ignore_downstream_trigger_rules=False,
     )
 
-    # ── Clear trigger so next run resets ─────────────────────────────────────
+    # ── Remove flag so the sensor resets for the next batch ───────────────────
     clear_trigger = PythonOperator(
         task_id="clear_trigger_file",
         python_callable=_remove_trigger_file,
     )
 
-    # ── Stage 1: Download ─────────────────────────────────────────────────────
+    # ── Stage 1: Download new data ────────────────────────────────────────────
     download = BashOperator(
         task_id="download_data",
         bash_command=(
@@ -128,7 +108,7 @@ with DAG(
         ),
     )
 
-    # ── Stage 2: Validate ─────────────────────────────────────────────────────
+    # ── Stage 2: Validate schema, labels, nulls ───────────────────────────────
     validate = BashOperator(
         task_id="validate_data",
         bash_command=(
@@ -137,7 +117,7 @@ with DAG(
         ),
     )
 
-    # ── Stage 3: Preprocess ───────────────────────────────────────────────────
+    # ── Stage 3: Clean, encode, split ─────────────────────────────────────────
     preprocess = BashOperator(
         task_id="preprocess_data",
         bash_command=(
@@ -146,7 +126,7 @@ with DAG(
         ),
     )
 
-    # ── Stage 4: Feature Statistics ───────────────────────────────────────────
+    # ── Stage 4: Compute baseline feature statistics → MLflow ─────────────────
     feature_stats = BashOperator(
         task_id="compute_feature_stats",
         bash_command=(
@@ -155,14 +135,7 @@ with DAG(
         ),
     )
 
-    # ── Gate: skip training if Production model already exists ────────────────
-    check_model = ShortCircuitOperator(
-        task_id="check_if_training_needed",
-        python_callable=_should_train,
-        ignore_downstream_trigger_rules=False,
-    )
-
-    # ── Stage 5: Phase 1 Training ─────────────────────────────────────────────
+    # ── Stage 5: Train 3 encoder variants with frozen weights ─────────────────
     train_phase1 = BashOperator(
         task_id="train_phase1_frozen",
         bash_command=(
@@ -172,7 +145,7 @@ with DAG(
         execution_timeout=timedelta(hours=4),
     )
 
-    # ── Stage 6: Phase 2 Fine-tuning ──────────────────────────────────────────
+    # ── Stage 6: Fine-tune best model end-to-end, register to MLflow ──────────
     train_phase2 = BashOperator(
         task_id="train_phase2_finetune",
         bash_command=(
@@ -182,11 +155,10 @@ with DAG(
         execution_timeout=timedelta(hours=6),
     )
 
-    # ── Stage 7: Evaluate — always runs, shows current model metrics ──────────
+    # ── Stage 7: Print final metrics for the new model version ────────────────
     evaluate = PythonOperator(
         task_id="evaluate_model",
         python_callable=_print_model_metrics,
-        trigger_rule="none_failed_min_one_success",
     )
 
     # ── Pipeline chain ────────────────────────────────────────────────────────
@@ -197,7 +169,6 @@ with DAG(
         >> validate
         >> preprocess
         >> feature_stats
-        >> check_model
         >> train_phase1
         >> train_phase2
         >> evaluate
