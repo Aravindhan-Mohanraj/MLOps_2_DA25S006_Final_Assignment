@@ -104,7 +104,7 @@ with DAG(
         task_id="download_data",
         bash_command=(
             f"cd '{PROJECT_ROOT}' && "
-            f"{PYTHON} src/data/download_data.py --params params.yaml"
+            f"'{PYTHON}' src/data/download_data.py --params params.yaml"
         ),
     )
 
@@ -113,7 +113,7 @@ with DAG(
         task_id="validate_data",
         bash_command=(
             f"cd '{PROJECT_ROOT}' && "
-            f"{PYTHON} src/data/validate.py --params params.yaml"
+            f"'{PYTHON}' src/data/validate.py --params params.yaml"
         ),
     )
 
@@ -122,7 +122,7 @@ with DAG(
         task_id="preprocess_data",
         bash_command=(
             f"cd '{PROJECT_ROOT}' && "
-            f"{PYTHON} src/data/preprocess.py --params params.yaml"
+            f"'{PYTHON}' src/data/preprocess.py --params params.yaml"
         ),
     )
 
@@ -131,7 +131,7 @@ with DAG(
         task_id="compute_feature_stats",
         bash_command=(
             f"cd '{PROJECT_ROOT}' && "
-            f"{PYTHON} src/features/feature_engineering.py --params params.yaml"
+            f"'{PYTHON}' src/features/feature_engineering.py --params params.yaml"
         ),
     )
 
@@ -140,7 +140,7 @@ with DAG(
         task_id="train_phase1_frozen",
         bash_command=(
             f"cd '{PROJECT_ROOT}' && "
-            f"{PYTHON} src/models/train_phase1.py --params params.yaml"
+            f"'{PYTHON}' src/models/train_phase1.py --params params.yaml"
         ),
         execution_timeout=timedelta(hours=4),
     )
@@ -150,7 +150,7 @@ with DAG(
         task_id="train_phase2_finetune",
         bash_command=(
             f"cd '{PROJECT_ROOT}' && "
-            f"{PYTHON} src/models/train_phase2.py --params params.yaml"
+            f"'{PYTHON}' src/models/train_phase2.py --params params.yaml"
         ),
         execution_timeout=timedelta(hours=6),
     )
