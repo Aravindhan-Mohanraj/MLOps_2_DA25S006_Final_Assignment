@@ -1,4 +1,4 @@
-const API_BASE = (window.API_BASE || "http://localhost:8000");
+const API_BASE = (window.API_BASE || "/api");
 
 // ── PDF extraction via pdfjs-dist CDN ──────────────────────────────────────
 const PDFJS_CDN = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
