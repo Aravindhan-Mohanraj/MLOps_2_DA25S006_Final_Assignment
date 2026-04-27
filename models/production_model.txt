@@ -1,0 +1,6 @@
+run_id=61e507e7fd3a45ff97c68d73187bdcaf
+model_id=all-MiniLM-L6-v2
+best_val_macro_f1=0.7920
+test_macro_f1=0.7769
+registry_name=resume-fit-classifier
+stage=Production

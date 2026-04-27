@@ -135,3 +135,76 @@ stages:
       md5: 78f6f202610d2d5e2fcee07819351b83
       size: 86
       isexec: true
+  train_phase2:
+    cmd: CUDA_VISIBLE_DEVICES=0 python src/models/train_phase2.py --params 
+      params.yaml
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: d01af8ab8861b6a025e62c0de9df214b.dir
+      size: 11345931
+      nfiles: 4
+    - path: models/best_phase1_run.txt
+      hash: md5
+      md5: 78f6f202610d2d5e2fcee07819351b83
+      size: 86
+      isexec: true
+    - path: src/models/biencoder.py
+      hash: md5
+      md5: c14983be571297d79fb2c0578592cf79
+      size: 3854
+      isexec: true
+    - path: src/models/evaluate.py
+      hash: md5
+      md5: 4204a3b9d88ad2b9bf8d02c108ef2b03
+      size: 2128
+      isexec: true
+    - path: src/models/train_phase2.py
+      hash: md5
+      md5: 0b9fc34ffbdc2a7a61069ef04f0935b0
+      size: 9194
+      isexec: true
+    - path: src/utils/mlflow_tracker.py
+      hash: md5
+      md5: 0f8d2ceccc73e7397b1ccda8b7e0d919
+      size: 4483
+      isexec: true
+    params:
+      params.yaml:
+        mlflow.experiment_phase2: resume-fit-phase2-finetune
+        mlflow.model_name: resume-fit-classifier
+        mlflow.registered_stage: Production
+        mlflow.tracking_uri: file:///media/lab/My 
+          Book/MLOps_2_DA25S006_Final_Assignment/mlruns
+        models:
+          candidates:
+          - id: all-MiniLM-L6-v2
+            hf_name: sentence-transformers/all-MiniLM-L6-v2
+            embed_dim: 384
+          - id: roberta-base
+            hf_name: roberta-base
+            embed_dim: 768
+          - id: deberta-v3-small
+            hf_name: microsoft/deberta-v3-small
+            embed_dim: 768
+          num_classes: 3
+          label_map:
+            Good Fit: 0
+            Potential Fit: 1
+            No Fit: 2
+        phase2:
+          epochs: 5
+          batch_size: 16
+          encoder_lr: 2e-05
+          head_lr: 0.001
+          dropout: 0.3
+          hidden_dim: 256
+          patience: 3
+          device: cuda
+          num_workers: 4
+    outs:
+    - path: models/production_model.txt
+      hash: md5
+      md5: 8d0ac6c9c9c15865c7a3fc4a2adcadc4
+      size: 165
+      isexec: true
