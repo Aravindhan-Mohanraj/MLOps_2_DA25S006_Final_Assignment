@@ -23,7 +23,7 @@ models:
   label_map:
     "Good Fit": 0
     "Potential Fit": 1
-    "Not Fit": 2
+    "No Fit": 2
 
 phase1:
   epochs: 3

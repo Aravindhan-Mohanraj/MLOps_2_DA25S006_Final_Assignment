@@ -16,7 +16,7 @@ from transformers import AutoTokenizer
 
 from backend.app.metrics import MODEL_LOAD_ERRORS, MODEL_VERSION_GAUGE
 
-LABEL_NAMES = ["Good Fit", "Potential Fit", "Not Fit"]
+LABEL_NAMES = ["Good Fit", "Potential Fit", "No Fit"]
 _model = None
 _tokenizer = None
 _model_version: Optional[str] = None

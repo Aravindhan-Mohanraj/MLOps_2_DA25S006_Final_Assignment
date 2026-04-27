@@ -12,7 +12,7 @@ import pandas as pd
 import yaml
 
 REQUIRED_COLUMNS = {"resume_text", "job_description_text", "label"}
-VALID_LABELS = {"Good Fit", "Potential Fit", "Not Fit"}
+VALID_LABELS = {"Good Fit", "Potential Fit", "No Fit"}
 MAX_NULL_RATE = 0.02  # 2% tolerance
 
 

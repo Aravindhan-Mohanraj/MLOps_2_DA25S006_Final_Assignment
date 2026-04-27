@@ -15,7 +15,7 @@ from sklearn.metrics import (
 )
 
 
-LABEL_NAMES = ["Good Fit", "Potential Fit", "Not Fit"]
+LABEL_NAMES = ["Good Fit", "Potential Fit", "No Fit"]
 
 
 def evaluate_model(model, dataloader, device: str) -> dict:
