@@ -20,6 +20,9 @@ COPY params.yaml ./params.yaml
 COPY setup.py ./setup.py
 RUN pip install -e .
 
+# Pre-download tokenizer so the container runs without internet
+RUN python -c "from transformers import AutoTokenizer; AutoTokenizer.from_pretrained('sentence-transformers/all-MiniLM-L6-v2')"
+
 EXPOSE 8000
 
 CMD ["uvicorn", "backend.app.main:app", "--host", "0.0.0.0", "--port", "8000"]
