@@ -12,8 +12,8 @@ This DAG orchestrates the full ML pipeline triggered when new data arrives:
   Stage 7  evaluate_model     — print final metrics from the registered model
 
 Trigger:
-  - Automatic: FileSensor watches airflow/triggers/new_data.flag
-    Drop that file to simulate new data arriving.
+  - Automatic: FileSensor watches data/raw/new_data_arrived.flag
+    Drop new data into data/raw/ and create that flag file to trigger the pipeline.
   - Manual:    Click "Trigger DAG" in the Airflow UI at any time.
 
 Schedule: @daily (runs once a day even without a trigger file)
@@ -29,7 +29,7 @@ from airflow.sensors.filesystem import FileSensor
 
 PROJECT_ROOT = "/media/lab/My Book/MLOps_2_DA25S006_Final_Assignment"
 PYTHON = f"{PROJECT_ROOT}/env/bin/python"
-TRIGGER_FILE = f"{PROJECT_ROOT}/airflow/triggers/new_data.flag"
+TRIGGER_FILE = f"{PROJECT_ROOT}/data/raw/new_data_arrived.flag"
 
 default_args = {
     "owner": "mlops",
