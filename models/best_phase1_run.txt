@@ -1,0 +1,3 @@
+run_id=6516fe6f89b846b7827b5b5cfba7550c
+model_id=all-MiniLM-L6-v2
+val_macro_f1=0.5921

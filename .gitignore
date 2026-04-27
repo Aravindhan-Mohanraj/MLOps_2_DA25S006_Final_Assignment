@@ -19,9 +19,8 @@ build/
 data/raw/*
 data/processed/*
 models/*
-!data/raw/.gitkeep
-!data/processed/.gitkeep
-!models/.gitkeep
+!models/best_phase1_run.txt
+!models/production_model.txt
 
 # MLflow
 mlruns/
