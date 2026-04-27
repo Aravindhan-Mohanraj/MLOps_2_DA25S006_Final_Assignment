@@ -99,12 +99,20 @@ with DAG(
         python_callable=_remove_trigger_file,
     )
 
-    # ── Stage 1: Download new data ────────────────────────────────────────────
+    # ── Stage 1: Download only if raw data does not already exist ────────────
+    # In production, new data would be dropped directly into data/raw/ as a
+    # new parquet file. The download step is only for the very first run when
+    # there is no data at all. Subsequent triggers use the data already present.
     download = BashOperator(
         task_id="download_data",
         bash_command=(
             f"cd '{PROJECT_ROOT}' && "
-            f"'{PYTHON}' src/data/download_data.py --params params.yaml"
+            f"if [ -f data/raw/train.parquet ]; then "
+            f"  echo 'Raw data already exists — skipping download, using existing data.'; "
+            f"else "
+            f"  echo 'No raw data found — downloading from HuggingFace...' && "
+            f"  '{PYTHON}' src/data/download_data.py --params params.yaml; "
+            f"fi"
         ),
     )
 
