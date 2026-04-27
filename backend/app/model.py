@@ -5,6 +5,7 @@ Loads the Production model from MLflow Model Registry on startup.
 Inference is stateless — one model instance shared across all requests.
 """
 
+import os
 import time
 from pathlib import Path
 from typing import Optional

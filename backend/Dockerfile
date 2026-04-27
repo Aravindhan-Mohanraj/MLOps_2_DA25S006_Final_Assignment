@@ -10,7 +10,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY backend/requirements.txt ./requirements.txt
 
 RUN pip install --upgrade pip && \
-    pip install torch==2.2.2+cu121 --index-url https://download.pytorch.org/whl/cu121 && \
+    pip install torch==2.2.2+cpu --index-url https://download.pytorch.org/whl/cpu && \
     pip install -r requirements.txt
 
 # Copy source
