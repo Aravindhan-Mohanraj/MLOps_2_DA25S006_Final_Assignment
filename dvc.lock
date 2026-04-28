@@ -7,7 +7,6 @@ stages:
       hash: md5
       md5: 59a9f91a4cddd82d93c303160a4971cd
       size: 1693
-      isexec: true
     params:
       params.yaml:
         data.dataset_name: cnamuangtoun/resume-job-description-fit
@@ -15,22 +14,21 @@ stages:
     outs:
     - path: data/raw
       hash: md5
-      md5: 43a70001f179a9b86593a8307915600b.dir
-      size: 12326668
-      nfiles: 5
+      md5: f675b6746473a52f8efcd958fe6e197a.dir
+      size: 12326497
+      nfiles: 4
   preprocess:
     cmd: python src/data/preprocess.py --params params.yaml
     deps:
     - path: data/raw
       hash: md5
-      md5: 43a70001f179a9b86593a8307915600b.dir
-      size: 12326668
-      nfiles: 5
+      md5: f675b6746473a52f8efcd958fe6e197a.dir
+      size: 12326497
+      nfiles: 4
     - path: src/data/preprocess.py
       hash: md5
       md5: bf79a5724551e0e7234f9d44a477d930
       size: 3519
-      isexec: true
     params:
       params.yaml:
         data.max_jd_length: 512
@@ -54,14 +52,13 @@ stages:
     deps:
     - path: data/raw
       hash: md5
-      md5: 43a70001f179a9b86593a8307915600b.dir
-      size: 12326668
-      nfiles: 5
+      md5: f675b6746473a52f8efcd958fe6e197a.dir
+      size: 12326497
+      nfiles: 4
     - path: src/data/validate.py
       hash: md5
       md5: dc0096b18a4cf7c06963e9aeb5cd16fb
       size: 2317
-      isexec: true
     params:
       params.yaml:
         data.raw_dir: data/raw
@@ -84,27 +81,22 @@ stages:
       hash: md5
       md5: c14983be571297d79fb2c0578592cf79
       size: 3854
-      isexec: true
     - path: src/models/evaluate.py
       hash: md5
       md5: 4204a3b9d88ad2b9bf8d02c108ef2b03
       size: 2128
-      isexec: true
     - path: src/models/train_phase1.py
       hash: md5
       md5: 68e9c0e77a3bde9d0da40a65ee91047e
       size: 7420
-      isexec: true
     - path: src/utils/mlflow_tracker.py
       hash: md5
       md5: 0f8d2ceccc73e7397b1ccda8b7e0d919
       size: 4483
-      isexec: true
     params:
       params.yaml:
         mlflow.experiment_phase1: resume-fit-phase1-frozen
-        mlflow.tracking_uri: file:///media/lab/My 
-          Book/MLOps_2_DA25S006_Final_Assignment/mlruns
+        mlflow.tracking_uri: http://localhost:5050
         models:
           candidates:
           - id: all-MiniLM-L6-v2
@@ -132,7 +124,7 @@ stages:
     outs:
     - path: models/best_phase1_run.txt
       hash: md5
-      md5: 78f6f202610d2d5e2fcee07819351b83
+      md5: a4572661d5e734ecb76ec119b2a7fb91
       size: 86
       isexec: true
   train_phase2:
@@ -146,36 +138,30 @@ stages:
       nfiles: 4
     - path: models/best_phase1_run.txt
       hash: md5
-      md5: 78f6f202610d2d5e2fcee07819351b83
+      md5: a4572661d5e734ecb76ec119b2a7fb91
       size: 86
-      isexec: true
     - path: src/models/biencoder.py
       hash: md5
       md5: c14983be571297d79fb2c0578592cf79
       size: 3854
-      isexec: true
     - path: src/models/evaluate.py
       hash: md5
       md5: 4204a3b9d88ad2b9bf8d02c108ef2b03
       size: 2128
-      isexec: true
     - path: src/models/train_phase2.py
       hash: md5
       md5: 0b9fc34ffbdc2a7a61069ef04f0935b0
       size: 9194
-      isexec: true
     - path: src/utils/mlflow_tracker.py
       hash: md5
       md5: 0f8d2ceccc73e7397b1ccda8b7e0d919
       size: 4483
-      isexec: true
     params:
       params.yaml:
         mlflow.experiment_phase2: resume-fit-phase2-finetune
         mlflow.model_name: resume-fit-classifier
         mlflow.registered_stage: Production
-        mlflow.tracking_uri: file:///media/lab/My 
-          Book/MLOps_2_DA25S006_Final_Assignment/mlruns
+        mlflow.tracking_uri: http://localhost:5050
         models:
           candidates:
           - id: all-MiniLM-L6-v2
@@ -205,6 +191,28 @@ stages:
     outs:
     - path: models/production_model.txt
       hash: md5
-      md5: 8d0ac6c9c9c15865c7a3fc4a2adcadc4
+      md5: b24c68021656698cbc45c23324cd67ec
       size: 165
       isexec: true
+  feature_stats:
+    cmd: python src/features/feature_engineering.py --params params.yaml
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: d01af8ab8861b6a025e62c0de9df214b.dir
+      size: 11345931
+      nfiles: 4
+    - path: src/features/feature_engineering.py
+      hash: md5
+      md5: c4f95f77035e79933e3b152ba22e4350
+      size: 2888
+    params:
+      params.yaml:
+        mlflow.experiment_phase1: resume-fit-phase1-frozen
+        mlflow.tracking_uri: http://localhost:5050
+    outs:
+    - path: artifacts/data_stats
+      hash: md5
+      md5: 5026108d9fd3a76138f4208953b77923.dir
+      size: 558
+      nfiles: 1

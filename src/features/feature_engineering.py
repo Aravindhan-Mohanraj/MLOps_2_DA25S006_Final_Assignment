@@ -72,6 +72,13 @@ def main() -> None:
         # Also log as a JSON artifact for drift comparison
         log_feature_stats(stats, artifact_dir="artifacts")
 
+        # Write to DVC-tracked output directory
+        data_stats_dir = Path("artifacts/data_stats")
+        data_stats_dir.mkdir(parents=True, exist_ok=True)
+        (data_stats_dir / "feature_baseline_stats.json").write_text(
+            json.dumps(stats, indent=2)
+        )
+
         print("[feature_engineering] Feature baseline stats logged to MLflow:")
         for k, v in stats.items():
             print(f"  {k}: {v}")
