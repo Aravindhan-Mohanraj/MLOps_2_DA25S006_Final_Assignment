@@ -6,9 +6,9 @@ PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$PROJECT_ROOT"
 
 echo "=== Creating virtualenv ==="
-python3 -m venv venv
+python3 -m venv env
 
-source venv/bin/activate
+source env/bin/activate
 
 echo "=== Upgrading pip ==="
 pip install --upgrade pip wheel setuptools
@@ -19,7 +19,7 @@ pip install torch==2.2.2+cu121 torchvision==0.17.2+cu121 torchaudio==2.2.2+cu121
 
 echo "=== Installing remaining requirements ==="
 # Install everything except torch lines (already installed)
-grep -v "^torch\|^torchvision\|^torchaudio\|^#\|^$" requirements-dev.txt | pip install -r /dev/stdin
+grep -v "^torch\|^torchvision\|^torchaudio\|^#\|^$" requirements.txt | pip install -r /dev/stdin
 
 echo "=== Installing project in editable mode ==="
 pip install -e .
@@ -34,4 +34,4 @@ echo "=== Verifying GPU ==="
 python3 -c "import torch; print('CUDA available:', torch.cuda.is_available()); print('GPU:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'None')"
 
 echo ""
-echo "=== Setup complete. Activate with: source venv/bin/activate ==="
+echo "=== Setup complete. Activate with: source env/bin/activate ==="

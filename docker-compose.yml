@@ -12,10 +12,11 @@ services:
       - TRANSFORMERS_OFFLINE=1
       - HF_DATASETS_OFFLINE=1
     extra_hosts:
-      - "mlflow:172.22.0.1"
+      - "mlflow:172.25.0.1"
     volumes:
       - ./models:/app/models
       - ./mlruns:/app/mlruns
+      - ./data:/app/data
       - type: bind
         source: ./mlruns
         target: "/media/lab/My Book/MLOps_2_DA25S006_Final_Assignment/mlruns"
@@ -48,12 +49,14 @@ services:
     volumes:
       - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
     ports:
-      - "9093:9090"
+      - "9097:9090"
     command:
-      - '--config.file=/etc/prometheus/prometheus.yml'
-      - '--storage.tsdb.path=/prometheus'
-      - '--web.console.libraries=/usr/share/prometheus/console_libraries'
-      - '--web.console.templates=/usr/share/prometheus/consoles'
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --web.listen-address=:9090
+      - --web.enable-lifecycle
+    depends_on:
+      - backend
     networks:
       - resume_fit_net
 
@@ -70,8 +73,6 @@ services:
       - grafana_data:/var/lib/grafana
     ports:
       - "3008:3001"
-    depends_on:
-      - prometheus
     networks:
       - resume_fit_net
 
